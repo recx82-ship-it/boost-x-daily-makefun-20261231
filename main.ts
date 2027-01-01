@@ -18,6 +18,7 @@ if (!Array.isArray(posts) || posts.length < 1 || posts.length > 4) {
 }
 
 const ids = new Set<string>();
+let handle: string | null = null;
 for (const item of posts) {
   if (typeof item !== "string") throw new Error("post links must be strings");
   const parsed = new URL(item);
@@ -30,6 +31,11 @@ for (const item of posts) {
   }
   if (ids.has(segments[2])) throw new Error(`duplicate post id ${segments[2]}`);
   ids.add(segments[2]);
+  // Every link in one entry must come from the same X account.
+  if (handle === null) handle = segments[0].toLowerCase();
+  if (segments[0].toLowerCase() !== handle) {
+    throw new Error(`post links mix accounts: ${handle} and ${segments[0]}`);
+  }
 }
 
 const targetDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
