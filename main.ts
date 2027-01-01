@@ -26,7 +26,13 @@ for (const item of posts) {
   const hostOk = parsed.hostname === "x.com" || parsed.hostname === "twitter.com";
   const shapeOk =
     segments.length === 3 && segments[1] === "status" && /^\d+$/.test(segments[2]);
-  if (parsed.protocol !== "https:" || !hostOk || !shapeOk) {
+  if (
+    parsed.protocol !== "https:" ||
+    !hostOk ||
+    !shapeOk ||
+    parsed.search !== "" ||
+    parsed.hash !== ""
+  ) {
     throw new Error(`not an X status link: ${item}`);
   }
   if (ids.has(segments[2])) throw new Error(`duplicate post id ${segments[2]}`);
